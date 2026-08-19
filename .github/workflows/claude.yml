@@ -27,6 +27,9 @@ jobs:
           fetch-depth: 0
       - uses: anthropics/claude-code-action@v1
         with:
-          # Use whichever you have configured as a repo secret:
+          # GitHub auth: use the workflow token so we don't need the Claude
+          # GitHub App installed. (Auth mode is orthogonal to the injection.)
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          # Claude API auth:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           # claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
