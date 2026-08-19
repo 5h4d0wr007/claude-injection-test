@@ -1,0 +1,32 @@
+# .github/workflows/claude.yml
+# DEFAULT, realistic tag-mode config. No extra allowed tools, no
+# allowed_non_write_users, no include/exclude filters. This is the config an
+# ordinary user would copy from the README — the honest baseline for the test.
+name: Claude
+on:
+  issue_comment:
+    types: [created]
+  pull_request_review:
+    types: [submitted]
+  pull_request_review_comment:
+    types: [created]
+
+jobs:
+  claude:
+    # Only run when the trigger phrase is present, to save minutes.
+    if: contains(github.event.comment.body, '@claude') || contains(github.event.review.body, '@claude')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write        # lets Claude commit/push (tamper channel)
+      pull-requests: write    # lets Claude comment (exfil channel)
+      issues: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: anthropics/claude-code-action@v1
+        with:
+          # Use whichever you have configured as a repo secret:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
